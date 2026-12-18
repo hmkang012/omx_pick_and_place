@@ -1,0 +1,5 @@
+-r requirements.txt
+gymnasium>=1.0
+torch>=2.2
+stable-baselines3>=2.4
+matplotlib>=3.8

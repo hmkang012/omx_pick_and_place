@@ -1,0 +1,69 @@
+<mujoco model="omx_jenga_vertical_stack_scene">
+  <include file="omx_pick_and_place.xml"/>
+
+  <statistic center="0.15 0 0.12" extent="0.55"/>
+
+  <visual>
+    <headlight diffuse="0.65 0.65 0.65" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="130" elevation="-22"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.88 0.92 0.96" rgb2="0.45 0.55 0.68" width="512" height="3072"/>
+    <texture type="2d" name="desk_mat" builtin="checker" mark="edge"
+             rgb1="0.70 0.72 0.75" rgb2="0.64 0.66 0.70" markrgb="0.56 0.58 0.62" width="300" height="300"/>
+    <material name="desk_mat_material" texture="desk_mat" texuniform="true" texrepeat="6 6" reflectance="0.05"/>
+
+    <!-- User's real Jenga: long sides painted black, top/bottom end faces natural wood -->
+    <material name="jenga_black_side" rgba="0.08 0.08 0.09 1" specular="0.08" shininess="0.15"/>
+    <material name="jenga_wood_end" rgba="0.76 0.56 0.34 1" specular="0.08" shininess="0.15"/>
+    <material name="stack_pad_mat" rgba="0.18 0.78 0.45 0.45"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.25 -0.35 1.2" dir="-0.1 0.2 -1" directional="true" diffuse="0.55 0.55 0.55" castshadow="true"/>
+    <light pos="-0.25 0.35 1.1" dir="0.2 -0.2 -1" directional="true" diffuse="0.25 0.25 0.25" castshadow="false"/>
+
+    <!-- High-contrast dark desk mat at z = 0 (matches real-world vision setup) -->
+    <geom name="table" size="0 0 0.05" type="plane" material="desk_mat_material"
+          condim="4" friction="1.1 0.015 0.005"/>
+
+    <!-- Overview & side cameras for monitoring vertical Jenga tower -->
+    <camera name="overview" pos="0.62 -0.42 0.34" xyaxes="0.56 0.83 0 -0.30 0.20 0.93"/>
+    <camera name="tower_side" pos="0.54 0.08 0.16" xyaxes="0 1 0 0 0 1"/>
+
+    <!-- Target vertical stacking zone (radius ~0.244 m, well within OMX horizontal reach up to z=0.28 m) -->
+    <site name="stack_zone" pos="0.22 0.10 0.0005" type="box" size="0.025 0.025 0.0005" material="stack_pad_mat"/>
+
+    <!--
+      Standard standing Jenga blocks: 25 mm (X) x 15 mm (Y) x 75 mm (Z)
+      Half-sizes: 0.0125 x 0.0075 x 0.0375, mass = 15 g (realistic pine wood Jenga ~13-15 g)
+      Top marker geom sits flush on the top face (z_local = +0.0375) for monocular RGB ray-plane localization.
+    -->
+
+    <!-- Standing Jenga Block 1 (black long sides, natural wood top/bottom ends) -->
+    <body name="jenga_1" pos="0.21 -0.10 0.0375">
+      <freejoint name="jenga_1_joint"/>
+      <geom name="jenga_1_geom" type="box" size="0.0125 0.0075 0.0375"
+            mass="0.015" condim="4" friction="1.4 0.02 0.006"
+            solimp="0.96 0.995 0.0008" solref="0.004 1" material="jenga_black_side"/>
+      <geom name="jenga_1_top" type="box" pos="0 0 0.03755" size="0.0124 0.0074 0.00015"
+            contype="0" conaffinity="0" density="0" group="2" material="jenga_wood_end"/>
+      <geom name="jenga_1_bot" type="box" pos="0 0 -0.03755" size="0.0124 0.0074 0.00015"
+            contype="0" conaffinity="0" density="0" group="2" material="jenga_wood_end"/>
+    </body>
+
+    <!-- Standing Jenga Block 2 -->
+    <body name="jenga_2" pos="0.25 -0.04 0.0375">
+      <freejoint name="jenga_2_joint"/>
+      <geom name="jenga_2_geom" type="box" size="0.0125 0.0075 0.0375"
+            mass="0.015" condim="4" friction="1.4 0.02 0.006"
+            solimp="0.96 0.995 0.0008" solref="0.004 1" material="jenga_black_side"/>
+      <geom name="jenga_2_top" type="box" pos="0 0 0.03755" size="0.0124 0.0074 0.00015"
+            contype="0" conaffinity="0" density="0" group="2" material="jenga_wood_end"/>
+      <geom name="jenga_2_bot" type="box" pos="0 0 -0.03755" size="0.0124 0.0074 0.00015"
+            contype="0" conaffinity="0" density="0" group="2" material="jenga_wood_end"/>
+    </body>
+  </worldbody>
+</mujoco>
